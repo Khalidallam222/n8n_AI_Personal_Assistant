@@ -1,0 +1,1105 @@
+{
+  "name": "Tasks Sync",
+  "nodes": [
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "operation": "getAll",
+        "team": "YOUR_CLICKUP_TEAM_ID",
+        "space": "YOUR_CLICKUP_SPACE_ID",
+        "folderless": true,
+        "list": "YOUR_CLICKUP_TASKS_LIST_ID",
+        "filters": {
+          "dueDateGt": "={{ $now.setZone(\"Asia/Kuala_Lumpur\").minus({days:5}).startOf(\"day\").toMillis() }}",
+          "dueDateLt": "={{ $now.setZone(\"Asia/Kuala_Lumpur\").plus({days:5}).endOf(\"day\").toMillis() }}",
+          "includeClosed": true
+        }
+      },
+      "id": "ecb30df0-af2b-48a3-ba8b-f3720423c724",
+      "name": "Get ClickUp Tasks",
+      "type": "n8n-nodes-base.clickUp",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "executeOnce": true,
+      "credentials": {
+        "clickUpOAuth2Api": {
+          "id": "YOUR_CLICKUP_CREDENTIAL_ID",
+          "name": "ClickUp account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "calendar": {
+          "__rl": true,
+          "mode": "list",
+          "value": "primary"
+        },
+        "returnAll": true,
+        "timeMin": "={{ $now.setZone(\"Asia/Kuala_Lumpur\").minus({days:5}).startOf(\"day\").toISO() }}",
+        "timeMax": "={{ $now.setZone(\"Asia/Kuala_Lumpur\").plus({days:5}).endOf(\"day\").toISO() }}",
+        "options": {}
+      },
+      "id": "a5067911-5525-4202-840c-1bcd246d1ac0",
+      "name": "Get Google Calendar Events",
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        192
+      ],
+      "executeOnce": true,
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "YOUR_GOOGLE_CALENDAR_CREDENTIAL_ID",
+          "name": "Google Calendar account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "value": "YOUR_CLICKUP_TASKS_TABLE_ID",
+          "mode": "list",
+          "cachedResultName": "clickup_tasks",
+          "cachedResultUrl": "/projects/YOUR_PROJECT_ID/datatables/YOUR_CLICKUP_TASKS_TABLE_ID"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "task_id",
+              "keyValue": "={{ $json.id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "task_id": "={{ $json.id }}",
+            "name": "={{ $json.name }}",
+            "status": "={{ $json.status.status }}",
+            "start_date": "={{ $json.start_date ? new Date(parseInt($json.start_date)).toISOString() : null }}",
+            "due_date": "={{ $json.due_date ? new Date(parseInt($json.due_date)).toISOString() : null }}",
+            "url": "={{ $json.url }}",
+            "status_type": "={{ $json.status.type }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "task_id",
+              "displayName": "task_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "start_date",
+              "displayName": "start_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "due_date",
+              "displayName": "due_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "url",
+              "displayName": "url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "status_type",
+              "displayName": "status_type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "80206eac-909c-4f54-9dba-cc8e1bdb50b3",
+      "name": "Upsert ClickUp Tasks",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        224,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const clickupTasks = $('Upsert ClickUp Tasks').all().map(i => i.json);\nconst calendarEvents = $('Upsert GCal Events').all().map(i => i.json);\n\nconst calendarMap = {};\nfor (const event of calendarEvents) {\n  const name = (event.name || '').toLowerCase().trim();\n  calendarMap[name] = event;\n}\n\nconst merged = clickupTasks.map(task => {\n  const name = (task.name || '').trim();\n  const matchedEvent = calendarMap[name.toLowerCase()];\n\n  return {\n    json: {\n      task_id: task.task_id,\n      event_id: matchedEvent?.event_id || '',\n      name: name,\n      status_type: task.status_type || '',\n      status: task.status || '',\n      start_date: task.start_date || matchedEvent?.start_date || '',\n      due_date: task.due_date || matchedEvent?.end_date || '',\n      clickup_url: task.url || '',\n      calendar_url: matchedEvent?.url || ''\n    }\n  };\n});\n\nreturn merged;"
+      },
+      "id": "d75a8596-538a-47f7-840d-52f247d27d6e",
+      "name": "Merge by Name",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        672,
+        96
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "value": "YOUR_TASKS_MERGED_TABLE_ID",
+          "mode": "list",
+          "cachedResultName": "tasks_merged",
+          "cachedResultUrl": "/projects/YOUR_PROJECT_ID/datatables/YOUR_TASKS_MERGED_TABLE_ID"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "task_id",
+              "keyValue": "={{ $json.task_id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "task_id": "={{ $json.task_id }}",
+            "event_id": "={{ $json.event_id }}",
+            "name": "={{ $json.name }}",
+            "status": "={{ $json.status }}",
+            "start_date": "={{ $json.start_date || null }}",
+            "due_date": "={{ $json.due_date || null }}",
+            "clickup_url": "={{ $json.clickup_url }}",
+            "calendar_url": "={{ $json.calendar_url }}",
+            "status_type": "={{ $json.status_type }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "task_id",
+              "displayName": "task_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "event_id",
+              "displayName": "event_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "status_type",
+              "displayName": "status_type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "start_date",
+              "displayName": "start_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "due_date",
+              "displayName": "due_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "clickup_url",
+              "displayName": "clickup_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "calendar_url",
+              "displayName": "calendar_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "b19228fd-b08d-44bd-aefb-51abce7e085d",
+      "name": "Upsert Merged Tasks",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1104,
+        96
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "value": "YOUR_GCAL_EVENTS_TABLE_ID",
+          "mode": "list",
+          "cachedResultName": "gcal_events",
+          "cachedResultUrl": "/projects/YOUR_PROJECT_ID/datatables/YOUR_GCAL_EVENTS_TABLE_ID"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "event_id",
+              "keyValue": "={{ $json.id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "event_id": "={{ $json.id }}",
+            "name": "={{ $json.summary }}",
+            "start_date": "={{ $json.start.dateTime }}",
+            "end_date": "={{ $json.end.dateTime }}",
+            "url": "={{ $json.htmlLink }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "event_id",
+              "displayName": "event_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "start_date",
+              "displayName": "start_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "end_date",
+              "displayName": "end_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "url",
+              "displayName": "url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "cd2841e2-e200-49da-a1af-0fb555ff2752",
+      "name": "Upsert GCal Events",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        224,
+        192
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "31d7f17f-bbb3-4e10-bb51-606c7c81d688",
+      "name": "Wait for Both",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        448,
+        96
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "deleteRows",
+        "dataTableId": {
+          "__rl": true,
+          "value": "YOUR_CLICKUP_TASKS_TABLE_ID",
+          "mode": "list",
+          "cachedResultName": "clickup_tasks",
+          "cachedResultUrl": "/projects/YOUR_PROJECT_ID/datatables/YOUR_CLICKUP_TASKS_TABLE_ID"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "task_id",
+              "keyValue": "={{ $json.task_id }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        -192,
+        432
+      ],
+      "id": "14053f6b-c98b-4477-bb3d-fadaa79a68cf",
+      "name": "Delete from clickup_tasks",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "YOUR_TASKS_MERGED_TABLE_ID",
+          "mode": "list",
+          "cachedResultName": "tasks_merged",
+          "cachedResultUrl": "/projects/YOUR_PROJECT_ID/datatables/YOUR_TASKS_MERGED_TABLE_ID"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "task_id",
+              "keyValue": "={{ $('ClickUp Trigger').item.json.task_id }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        432
+      ],
+      "id": "bc4ab819-46dc-4900-9f26-f071d9861e7e",
+      "name": "Get calendar_id",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "deleteRows",
+        "dataTableId": {
+          "__rl": true,
+          "value": "YOUR_GCAL_EVENTS_TABLE_ID",
+          "mode": "list",
+          "cachedResultName": "gcal_events",
+          "cachedResultUrl": "/projects/YOUR_PROJECT_ID/datatables/YOUR_GCAL_EVENTS_TABLE_ID"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "event_id",
+              "keyValue": "={{ $('Get calendar_id').first().json.event_id }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        208,
+        432
+      ],
+      "id": "cd943817-d8eb-44a1-af44-6039e06889a2",
+      "name": "Delete from gcal_events",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "deleteRows",
+        "dataTableId": {
+          "__rl": true,
+          "value": "YOUR_TASKS_MERGED_TABLE_ID",
+          "mode": "list",
+          "cachedResultName": "tasks_merged",
+          "cachedResultUrl": "/projects/YOUR_PROJECT_ID/datatables/YOUR_TASKS_MERGED_TABLE_ID"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "task_id",
+              "keyValue": "={{ $('ClickUp Trigger').item.json.task_id }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        400,
+        432
+      ],
+      "id": "dfbdc149-155c-4803-9c3c-309737cefb58",
+      "name": "Delete from tasks_merged"
+    },
+    {
+      "parameters": {
+        "jsCode": "const task = $input.first().json;\nconst title = task.name || \"\";\nconst customFields = task.custom_fields || [];\nconst getField = (name) => {\n  const field = customFields.find(f => f.name === name);\n  return field?.value ?? \"\";\n};\n\nconst direction = title.toUpperCase().startsWith(\"[SENT]\") ? \"sent\" : \"received\";\nconst titleMatch = title.match(/\\[(?:SENT|RECEIVED)\\]\\s*(.+?)\\s*→\\s*(.+?)\\s*\\|\\s*([A-Z]+)\\s*([\\d,]+)/);\n\nreturn [{\n  json: {\n    transfer_id: task.id,\n    direction: direction,\n    payer: getField(\"Payer\") || (direction === \"sent\" ? \"YourName\" : \"\"),\n    payee: getField(\"Payee\") || (direction === \"received\" ? \"YourName\" : \"\"),\n    amount: parseFloat(String(getField(\"Transaction Amount\")).replace(/,/g, \"\")) || (titleMatch ? parseFloat(titleMatch[4].replace(/,/g, \"\")) : 0),\n    currency: titleMatch ? titleMatch[3].trim() : \"MYR\",\n    transaction_date: getField(\"Transaction Date\") ? new Date(parseInt(getField(\"Transaction Date\"))).toISOString() : new Date().toISOString(),\n    description: title,\n    clickup_url: task.url || \"\",\n    status: task.status?.status || \"\",\n    payment_method: $input.first().json.custom_fields[3].type_config.options[$input.first().json.custom_fields[3].value].name || \"\",\n    notes: getField(\"Notes\") || \"\",\n    project: getField(\"Project\") || \"\"\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        288,
+        736
+      ],
+      "id": "c0e673ef-2a26-42e9-823e-55fbadefc7aa",
+      "name": "Parse Description"
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "value": "YOUR_CASH_TRANSFERS_TABLE_ID",
+          "mode": "list",
+          "cachedResultName": "cash_transfers",
+          "cachedResultUrl": "/projects/YOUR_PROJECT_ID/datatables/YOUR_CASH_TRANSFERS_TABLE_ID"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "transfer_id",
+              "keyValue": "={{ $('ClickUp Trigger (taskCreated + taskUpdated on cash list)').item.json.task_id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "transfer_id": "={{ $json.transfer_id }}",
+            "direction": "={{ $json.direction }}",
+            "payer": "={{ $json.payer }}",
+            "payee": "={{ $json.payee }}",
+            "amount": "={{ $json.amount }}",
+            "currency": "={{ $json.currency }}",
+            "transaction_date": "={{ $json.transaction_date }}",
+            "description": "={{ $json.description }}",
+            "clickup_url": "={{ $json.clickup_url }}",
+            "status": "={{ $json.status }}",
+            "payment_method": "={{ $json.payment_method }}",
+            "notes": "={{ $json.notes }}",
+            "project": "={{ $json.project }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "transfer_id",
+              "displayName": "transfer_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "direction",
+              "displayName": "direction",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "payer",
+              "displayName": "payer",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "payee",
+              "displayName": "payee",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "amount",
+              "displayName": "amount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "currency",
+              "displayName": "currency",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "transaction_date",
+              "displayName": "transaction_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "description",
+              "displayName": "description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "clickup_url",
+              "displayName": "clickup_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "payment_method",
+              "displayName": "payment_method",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "notes",
+              "displayName": "notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "project",
+              "displayName": "project",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        496,
+        736
+      ],
+      "id": "60259ced-0b7b-40e3-ad58-c4904c61d82f",
+      "name": "Upsert cash_transfers"
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "operation": "get",
+        "id": "={{ $json.task_id }}"
+      },
+      "type": "n8n-nodes-base.clickUp",
+      "typeVersion": 1,
+      "position": [
+        64,
+        736
+      ],
+      "id": "62a023d2-9432-420b-ac3c-3f1e0f1a30a5",
+      "name": "Get Task",
+      "credentials": {
+        "clickUpOAuth2Api": {
+          "id": "YOUR_CLICKUP_CREDENTIAL_ID",
+          "name": "ClickUp account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "team": "YOUR_CLICKUP_TEAM_ID",
+        "events": [
+          "taskUpdated",
+          "taskCreated",
+          "taskDeleted"
+        ],
+        "filters": {
+          "listId": "YOUR_CLICKUP_TASKS_LIST_ID",
+          "spaceId": "YOUR_CLICKUP_SPACE_ID"
+        }
+      },
+      "type": "n8n-nodes-base.clickUpTrigger",
+      "typeVersion": 1,
+      "position": [
+        -592,
+        112
+      ],
+      "id": "2b3a5542-2e06-490f-9a7e-47c2bccd6df2",
+      "name": "ClickUp Trigger",
+      "webhookId": "REGENERATE_ON_IMPORT_7",
+      "credentials": {
+        "clickUpOAuth2Api": {
+          "id": "YOUR_CLICKUP_CREDENTIAL_ID",
+          "name": "ClickUp account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "team": "YOUR_CLICKUP_TEAM_ID",
+        "events": [
+          "taskUpdated",
+          "taskCreated"
+        ],
+        "filters": {
+          "listId": "YOUR_CLICKUP_CASH_LIST_ID",
+          "spaceId": "YOUR_CLICKUP_SPACE_ID"
+        }
+      },
+      "type": "n8n-nodes-base.clickUpTrigger",
+      "typeVersion": 1,
+      "position": [
+        -240,
+        736
+      ],
+      "id": "8b5f23fe-74e7-40bb-8f36-21bfe990d005",
+      "name": "ClickUp Trigger (taskCreated + taskUpdated on cash list)",
+      "webhookId": "REGENERATE_ON_IMPORT_8",
+      "credentials": {
+        "clickUpOAuth2Api": {
+          "id": "YOUR_CLICKUP_CREDENTIAL_ID",
+          "name": "ClickUp account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.event }}",
+                    "rightValue": "taskUpdated",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "3069e624-c59d-4fff-8f53-0f22c1c879ee"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "966ad180-871a-4887-803a-3e5c384dface",
+                    "leftValue": "={{ $json.event }}",
+                    "rightValue": "taskCreated",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "48dd79a3-8700-4e04-9403-921892fb0222",
+                    "leftValue": "={{ $json.event }}",
+                    "rightValue": "taskDeleted",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        -400,
+        112
+      ],
+      "id": "3efcfadb-6039-46ac-b9f4-ae7fd4f53a44",
+      "name": "Switch"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Get ClickUp Tasks": {
+      "main": [
+        [
+          {
+            "node": "Upsert ClickUp Tasks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Google Calendar Events": {
+      "main": [
+        [
+          {
+            "node": "Upsert GCal Events",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upsert ClickUp Tasks": {
+      "main": [
+        [
+          {
+            "node": "Wait for Both",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge by Name": {
+      "main": [
+        [
+          {
+            "node": "Upsert Merged Tasks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upsert GCal Events": {
+      "main": [
+        [
+          {
+            "node": "Wait for Both",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Wait for Both": {
+      "main": [
+        [
+          {
+            "node": "Merge by Name",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delete from clickup_tasks": {
+      "main": [
+        [
+          {
+            "node": "Get calendar_id",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get calendar_id": {
+      "main": [
+        [
+          {
+            "node": "Delete from gcal_events",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delete from gcal_events": {
+      "main": [
+        [
+          {
+            "node": "Delete from tasks_merged",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Description": {
+      "main": [
+        [
+          {
+            "node": "Upsert cash_transfers",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Task": {
+      "main": [
+        [
+          {
+            "node": "Parse Description",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ClickUp Trigger": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ClickUp Trigger (taskCreated + taskUpdated on cash list)": {
+      "main": [
+        [
+          {
+            "node": "Get Task",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Get ClickUp Tasks",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Get Google Calendar Events",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get ClickUp Tasks",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Get Google Calendar Events",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Delete from clickup_tasks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "YOUR_N8N_INSTANCE_ID"
+  },
+  "nodeGroups": [],
+  "tags": []
+}

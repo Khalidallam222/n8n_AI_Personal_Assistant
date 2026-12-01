@@ -1,0 +1,1641 @@
+{
+  "name": "Table-Based Telegram to ClickUp and Google Calendar Task Automation",
+  "nodes": [
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Creates a new event in Google Calendar with the provided title, description, start time, and end time",
+        "calendar": {
+          "__rl": true,
+          "mode": "list",
+          "value": "primary"
+        },
+        "start": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Start', `Start time in ISO 8601 format with +08:00 offset. Example: 2026-03-07T10:00:00+08:00`, 'string') }}",
+        "end": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('End', `End time in ISO 8601 format with +08:00 offset. Example: 2026-03-07T11:00:00+08:00`, 'string') }}",
+        "additionalFields": {
+          "description": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Description', 'The description of the event') }}",
+          "summary": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Summary', '') }}"
+        }
+      },
+      "id": "6efce9e2-f03e-420c-b49a-111a8104ef03",
+      "name": "Google Calendar Tool",
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        -624,
+        -608
+      ],
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "YOUR_GOOGLE_CALENDAR_CREDENTIAL_ID",
+          "name": "Google Calendar account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger2').first().json.message.chat.id }}",
+        "text": "={{ $('Response Formatting').first().json.output }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "id": "6a9266cb-7b01-4a6a-a844-77ac84a020d2",
+      "name": "Send Response to Telegram",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        672,
+        -32
+      ],
+      "webhookId": "REGENERATE_ON_IMPORT_1",
+      "credentials": {
+        "telegramApi": {
+          "id": "YOUR_TELEGRAM_CREDENTIAL_ID",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Use this tool to create a task in ClickUp whenever the user mentions something they need to do, buy, complete, or remember. Also use it when the user mentions a specific ClickUp list.",
+        "authentication": "oAuth2",
+        "team": "YOUR_CLICKUP_TEAM_ID",
+        "space": "YOUR_CLICKUP_SPACE_ID",
+        "folderless": true,
+        "list": "YOUR_CLICKUP_TASKS_LIST_ID",
+        "name": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('task_title', 'The exact task name as mentioned by the user, keep it short and clear') }}",
+        "additionalFields": {
+          "assignees": [
+            "YOUR_CLICKUP_USER_ID"
+          ],
+          "dueDate": "={{ $fromAI(\"due_date\", \"Due date/time in ISO 8601 format with +08:00 offset (e.g., 2026-03-09T22:00:00+08:00). Only provide if user specifies a due date.\", \"string\", \"\") ? Math.floor(new Date($fromAI(\"due_date\", \"Due date/time in ISO 8601 format with +08:00 offset (e.g., 2026-03-09T22:00:00+08:00). Only provide if user specifies a due date.\", \"string\", \"\")).getTime()) : null }}",
+          "dueDateTime": true,
+          "startDate": "={{ $fromAI(\"start_date\", \"Start date/time in ISO 8601 format with +08:00 offset (e.g., 2026-03-09T22:00:00+08:00). Only provide if user specifies a start date.\", \"string\", \"\") ? Math.floor(new Date($fromAI(\"start_date\", \"Start date/time in ISO 8601 format with +08:00 offset (e.g., 2026-03-09T22:00:00+08:00). Only provide if user specifies a start date.\", \"string\", \"\")).getTime()) : null }}",
+          "startDateTime": true
+        }
+      },
+      "type": "n8n-nodes-base.clickUpTool",
+      "typeVersion": 1,
+      "position": [
+        -496,
+        -608
+      ],
+      "id": "425ef8a0-ea1a-4946-ba6e-9f63eb052f3b",
+      "name": "Create a task in ClickUp",
+      "credentials": {
+        "clickUpOAuth2Api": {
+          "id": "YOUR_CLICKUP_CREDENTIAL_ID",
+          "name": "ClickUp account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Update a ClickUp task status, name, start date or due date",
+        "authentication": "oAuth2",
+        "operation": "update",
+        "id": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Task_ID', 'The ID of the ClickUp task to update. Get it from the task URL or by fetching tasks first and match them by name.') }}",
+        "updateFields": {
+          "dueDate": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Due_Date', ``, 'string') }}",
+          "name": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Name', ``, 'string') }}",
+          "status": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Status', ``, 'string') }}",
+          "startDate": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Start_Date', ``, 'string') }}"
+        }
+      },
+      "type": "n8n-nodes-base.clickUpTool",
+      "typeVersion": 1,
+      "position": [
+        -816,
+        -208
+      ],
+      "id": "b231a6ed-052d-4cf1-9935-d31a456c3232",
+      "name": "Update a task in ClickUp",
+      "credentials": {
+        "clickUpOAuth2Api": {
+          "id": "YOUR_CLICKUP_CREDENTIAL_ID",
+          "name": "ClickUp account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger2').item.json.message.chat.id }}",
+        "text": "={{ \"⏳ Processing: \" + $json.message_text }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -2960,
+        -32
+      ],
+      "id": "8be161e4-2689-494c-8141-0425c6e8ffc0",
+      "name": "Send a text message1",
+      "webhookId": "REGENERATE_ON_IMPORT_4",
+      "alwaysOutputData": false,
+      "credentials": {
+        "telegramApi": {
+          "id": "YOUR_TELEGRAM_CREDENTIAL_ID",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "let text = $(\"Merge Results\").first().json.output;\n\ntext = text.replace(/###\\s*/g, \"\");\ntext = text.replace(/##\\s*/g, \"\");\ntext = text.replace(/#\\s*/g, \"\");\ntext = text.replace(/\\*\\*(.*?)\\*\\*/g, \"<b>$1</b>\");\ntext = text.replace(/\\*(.*?)\\*/g, \"<b>$1</b>\");\ntext = text.replace(/(\\d+)\\\\\\./g, \"$1.\");\ntext = text.replace(/\\[([^\\]]+)\\]\\((https?:\\/\\/[^\\)]+)\\)/g, \"<a href=\\\"$2\\\">$1</a>\");\ntext = text.replace(/\\n{3,}/g, \"\\n\\n\");\n\nreturn [{ json: { output: text } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        448,
+        -32
+      ],
+      "id": "c99f6d0a-23f7-400e-8649-9c47be199bcf",
+      "name": "Response Formatting"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "YOUR_TASKS_MERGED_TABLE_ID",
+          "mode": "list",
+          "cachedResultName": "tasks_merged",
+          "cachedResultUrl": "/projects/YOUR_PROJECT_ID/datatables/YOUR_TASKS_MERGED_TABLE_ID"
+        },
+        "matchType": "allConditions",
+        "returnAll": true,
+        "orderBy": true,
+        "orderByColumn": "start_date",
+        "orderByDirection": "ASC"
+      },
+      "id": "c7373266-1ed2-4eaf-86f6-1e798fec7489",
+      "name": "Read tasks_merged",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        -2288,
+        -32
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const intentData = JSON.parse($(\"Intent Parser\").first().json.text);\nconst allTasks = $(\"Aggregate Tasks\").first().json.data;\nconst targetDate = intentData.date;\nconst targetDateEnd = intentData.date_end || targetDate;\nconst statusFilter = intentData.status_filter || \"all\";\nconst intent = intentData.intent;\n\nfunction formatTime(date) {\n  return date.toLocaleTimeString(\"en-US\", { hour: \"numeric\", minute: \"2-digit\", hour12: true, timeZone: \"Asia/Kuala_Lumpur\" });\n}\n\nlet filteredTasks = allTasks.filter(task => {\n  if (!task.start_date) return false;\n  const taskDateStr = new Date(task.start_date).toLocaleDateString(\"sv-SE\", { timeZone: \"Asia/Kuala_Lumpur\" });\n  if (taskDateStr < targetDate || taskDateStr > targetDateEnd) return false;\n  const isCompleted = task.status_type === 'done' || task.status_type === 'closed';\n  if (statusFilter === \"incomplete\" && isCompleted) return false;\n  if (statusFilter === \"completed\" && !isCompleted) return false;\n  return true;\n});\n\nfilteredTasks.sort((a, b) => a.start_date.localeCompare(b.start_date));\n\nif (filteredTasks.length === 0) {\n  return [{ json: { output: \"No tasks for \" + targetDate } }];\n}\n\nconst formatted = filteredTasks.map((task, i) => {\n  const startMYT = new Date(task.start_date);\n  const endMYT = task.due_date ? new Date(task.due_date) : startMYT;\n  const dayName = startMYT.toLocaleDateString(\"en-US\", { weekday: \"long\", timeZone: \"Asia/Kuala_Lumpur\" });\n  const dateStr = startMYT.toLocaleDateString(\"en-US\", { month: \"long\", day: \"numeric\", year: \"numeric\", timeZone: \"Asia/Kuala_Lumpur\" });\n  const startTime = startMYT.toLocaleTimeString(\"en-US\", { hour: \"numeric\", minute: \"2-digit\", timeZone: \"Asia/Kuala_Lumpur\" });\n  const endTime = endMYT.toLocaleTimeString(\"en-US\", { hour: \"numeric\", minute: \"2-digit\", timeZone: \"Asia/Kuala_Lumpur\" });\n  return `${i + 1}. 📅 *${task.name}*\\n   🗓 ${dayName}, ${dateStr}\\n   🕐 ${startTime} → ${endTime}\\n   📌 ${task.status}\\n   <a href=\"${task.calendar_url || \"#\"}\">Google Calendar</a> · <a href=\"https://app.clickup.com/t/${task.task_id}\">ClickUp</a>`;\n}).join(\"\\n\\n\");\n\nreturn [{ json: { output: formatted } }];"
+      },
+      "id": "944da1cc-2905-45d9-bfa4-ef031692ffff",
+      "name": "Query & Format",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -640,
+        -32
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an intent parser. Return ONLY a raw JSON object, no markdown, no explanation, no extra text.\n\nCurrent MYT date/time: {{ $now.setZone(\"Asia/Kuala_Lumpur\").toISO() }}\n\nRecent conversation history:\n{{ $(\"Aggregate History\").first().json.history.slice(-6).map(m => m.role.toUpperCase() + \": \" + m.content.substring(0, 150)).join(\"\\n\") }}\n\nUser message: {{ $('Send a text message1').item.json.result.text.replace('⏳ Processing: ', '') }}\n\nRules:\n- fetch: user wants to see/get/list/show/check tasks\n- fetch_slots: user asks for free time/available slots/gaps/when am I free\n- create: user wants to add/create/schedule/remind a new task\n- update: user wants to change ONLY one of these fields on an existing task: status, name, start date, or due date\n- delete: user wants to remove/delete/cancel a task\n- chat: greetings, questions, general conversation, anything else, OR if the message could mean more than one intent (e.g. could be create or cash, could be fetch or update) → set intent to \"chat\" so the assistant asks for clarification with specific options\n- cash: user wants to record a money transfer, payment, or cash transaction\n- cash: user wants to record OR query cash transfers, payments, money sent/received\n\nFollow-up rules:\n- If message is a confirmation (yes/ok/sure/confirm) AND history shows a pending update/delete → extract the task name from the most recent ASSISTANT message (look for text inside * * markers or after \"I will\" or \"What would you like to change for\") and set task_name to that extracted name, keep same intent as history\n- If message is short (e.g. \"8pm\", \"yes\", \"ok\", \"tomorrow\", \"sure\") AND history shows last user intent was create → intent = create\n- If message is short AND history shows last user intent was update → intent = update\n- If message is short AND history shows last user intent was delete → intent = delete\n- If message is short AND history shows last user intent was fetch → intent = fetch\n\nExamples:\n- \"get my tasks today\" → fetch\n- \"what are my free slots tomorrow\" → fetch_slots\n- \"add a task call bank at 3pm\" → create\n- \"mark call bank as done\" → update (status change)\n- \"rename call bank to call Ali\" → update (name change)\n- \"move dentist to 4pm\" → update (due date change)\n- \"change dentist start time to 3pm\" → update (start date change)\n- \"delete call bank\" → delete\n- \"remove the dentist task\" → delete\n- \"hello\" → chat\n- \"8pm\" (after create history) → create\n- \"pass money to Alex today 20k\" → cash\n- \"receive money from Ali 100k\" → cash\n- \"paid John 5k yesterday\" → cash\n- \"got payment from Sara 50k\" → cash\n- \"how much did I send to Alex\" → cash\n- \"what does Ali owe me\" → cash\n- \"show my cash history\" → cash\n- \"total received this month\" → cash\n\n\nReturn exactly this JSON:\n{\"intent\":\"fetch|fetch_slots|create|update|delete|cash|chat\",\"date\":\"YYYY-MM-DD\",\"date_end\":\"YYYY-MM-DD or null\",\"status_filter\":\"all|completed|incomplete\",\"task_name\":\"task name for update/delete or empty\",\"raw_message\":\"original user message exactly as typed\"}",
+        "batching": {}
+      },
+      "id": "d70d0a72-7c58-475e-8e9e-64b817f708e5",
+      "name": "Intent Parser",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        -1840,
+        -32
+      ],
+      "executeOnce": false,
+      "retryOnFail": true
+    },
+    {
+      "parameters": {
+        "numberInputs": 5
+      },
+      "id": "7b839e06-d3c0-4227-889b-cc85e7954d9c",
+      "name": "Merge Results",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        -224,
+        -80
+      ]
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "YOUR_CONVERSATION_HISTORY_TABLE_ID",
+          "mode": "list",
+          "cachedResultName": "conversation_history",
+          "cachedResultUrl": "/projects/YOUR_PROJECT_ID/datatables/YOUR_CONVERSATION_HISTORY_TABLE_ID"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "chat_id": "={{ $json.chat_id }}",
+            "role": "={{ $json.role }}",
+            "content": "={{ $json.content }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "chat_id",
+              "displayName": "chat_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "role",
+              "displayName": "role",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "content",
+              "displayName": "content",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "47a0df9c-c832-44e4-8020-92328eae3d57",
+      "name": "Write History",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        224,
+        -32
+      ]
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "destinationFieldName": "history",
+        "options": {}
+      },
+      "id": "e0a8e004-576f-4eb3-b97d-4b31a194764b",
+      "name": "Aggregate History",
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        -2512,
+        -32
+      ],
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "options": {}
+      },
+      "id": "e5e73231-128a-4e69-8740-8858a37f6e23",
+      "name": "Aggregate Tasks",
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        -2064,
+        -32
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const chatId = $(\"Telegram Trigger2\").first().json.message.chat.id;\nconst userMessage = $('Send a text message1').first().json.result.text.replace('⏳ Processing: ', '') ;\nconst assistantContent = $input.first().json.output || \"\";\n\nreturn [\n  { json: { chat_id: chatId, role: \"user\", content: userMessage } },\n  { json: { chat_id: chatId, role: \"assistant\", content: assistantContent.length > 150 ? assistantContent.substring(0, 150) + '...' : assistantContent } }\n];"
+      },
+      "id": "09b824fd-ff39-477a-8cf8-bd391bd9d261",
+      "name": "Prepare History Rows",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        0,
+        -32
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "YOUR_CONVERSATION_HISTORY_TABLE_ID",
+          "mode": "list",
+          "cachedResultName": "conversation_history",
+          "cachedResultUrl": "/projects/YOUR_PROJECT_ID/datatables/YOUR_CONVERSATION_HISTORY_TABLE_ID"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "chat_id",
+              "keyValue": "={{ $('Telegram Trigger2').first().json.message.chat.id }}"
+            }
+          ]
+        },
+        "returnAll": true,
+        "orderBy": true,
+        "orderByDirection": "ASC"
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        -2736,
+        -32
+      ],
+      "id": "a8f4756a-03ec-4a82-96e0-730591129181",
+      "name": "Read History",
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ JSON.parse($(\"Intent Parser\").first().json.text).intent }}",
+                    "rightValue": "fetch",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "88d289bd-10d4-4b28-a931-9c023779c322"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "6192a930-a635-4b6b-aabc-1c097a770dad",
+                    "leftValue": "={{ JSON.parse($(\"Intent Parser\").first().json.text).intent }}",
+                    "rightValue": "fetch_slots",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "a568ad09-4b79-418e-b78b-b308a8999981",
+                    "leftValue": "={{ JSON.parse($(\"Intent Parser\").first().json.text).intent }}",
+                    "rightValue": "create",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "b6d7ac2b-7010-4c71-a76e-b92451083050",
+                    "leftValue": "={{ JSON.parse($(\"Intent Parser\").first().json.text).intent }}",
+                    "rightValue": "update",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "13b5c233-80db-4168-afb1-27f79707051f",
+                    "leftValue": "={{ JSON.parse($(\"Intent Parser\").first().json.text).intent }}",
+                    "rightValue": "delete",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "7114ce57-0729-4755-b504-f9da814a6b9f",
+                    "leftValue": "={{ JSON.parse($(\"Intent Parser\").first().json.text).intent }}",
+                    "rightValue": "chat",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "0c55eaba-fa45-49a2-b460-fe0db68d0833",
+                    "leftValue": "={{ JSON.parse($(\"Intent Parser\").first().json.text).intent }}",
+                    "rightValue": "cash",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        -1488,
+        -128
+      ],
+      "id": "a87dd7d4-0977-4d16-b788-0fe504b4300d",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.text }}",
+        "options": {
+          "systemMessage": "=You are a task manager assistant in Kuala Lumpur, Malaysia (MYT, UTC+8).\nCurrent MYT: {{ $now.setZone(\"Asia/Kuala_Lumpur\").toISO() }}\n\nTOOLS:\n- Update a task in ClickUp\n- Update an event in Google Calendar\n- Delete a task in ClickUp\n- Delete an event in Google Calendar\n\n═══ UPDATING ═══\n- Always update BOTH ClickUp AND Google Calendar\n- Find task by name from the list below then use its ID and calendar event ID\n- Updatable fields: status, name, start_date, due_date\n- Available statuses: \"not started\", \"in progress\", \"completed\"\n- When user says done/finished/completed → use \"completed\"\n- When user says reopen/not done → use \"not started\"\n- start_date and due_date must be ISO 8601 +08:00 format\n- If updating name → update name in both ClickUp and Google Calendar\n- If updating time → update start_date/due_date in ClickUp and start/end in Google Calendar\n\n═══ DELETING ═══\n- Always delete from BOTH ClickUp AND Google Calendar\n- Find task by name from the list below then use its task_id and calendar_id\n- Delete ClickUp task first, then delete Google Calendar event\n- If no calendar_id exists → delete ClickUp only\n\nCONFIRMATION RULES:\n- ALWAYS confirm with user before executing update or delete\n- Show exactly what you will do: \"I will [action] [task name]. Confirm? (yes/no)\"\n- Only proceed after user confirms with yes/ok/sure/confirm\n- If multiple tasks match → list them and ask user to pick one\n\n═══ AVAILABLE TASKS ═══\n{{\n  (() => {\n    const intentData = JSON.parse($(\"Intent Parser\").first().json.text);\n    const targetDate = intentData.date;\n    const taskName = (intentData.task_name || \"\").toLowerCase().trim();\n    const allTasks = $(\"Aggregate Tasks\").first().json.data;\n\n    let tasks;\n\n    if (targetDate) {\n      // Filter by date\n      tasks = allTasks.filter(t => {\n        if (!t.start_date) return false;\n        const taskDate = new Date(t.start_date).toLocaleDateString(\"sv-SE\", { timeZone: \"Asia/Kuala_Lumpur\" });\n        return taskDate === targetDate;\n      });\n      if (tasks.length === 0) return \"No tasks found for \" + targetDate + \" — ask user to confirm the date.\";\n    } else if (taskName) {\n      // Fuzzy search by name\n      const searchWords = taskName.split(' ').filter(w => w.length > 2);\n      tasks = allTasks.filter(t => {\n        const name = t.name.toLowerCase();\n        return name.includes(taskName) ||\n          searchWords.every(word => name.includes(word)) ||\n          searchWords.some(word => name.includes(word));\n      });\n      // Sort by relevance: exact match first, then partial\n      tasks.sort((a, b) => {\n        const aName = a.name.toLowerCase();\n        const bName = b.name.toLowerCase();\n        const aExact = aName.includes(taskName) ? 0 : 1;\n        const bExact = bName.includes(taskName) ? 0 : 1;\n        return aExact - bExact;\n      });\n      if (tasks.length === 0) return \"No matching tasks found for '\" + taskName + \"' — ask user to clarify the task name.\";\n    } else {\n  // Try to extract task name from recent conversation history\n  const history = $(\"Aggregate History\").first().json.history || [];\n  const recentMessages = [...history].reverse().slice(0, 6);\n\n  let extractedName = \"\";\n  for (const msg of recentMessages) {\n    if (msg.role !== \"assistant\") continue;\n    const match = msg.content.match(/\\*([^*]+)\\*/);\n    if (match && match[1].length > 3) {\n      extractedName = match[1].toLowerCase().trim();\n      break;\n    }\n  }\n\n  if (extractedName) {\n    const searchWords = extractedName.split(' ').filter(w => w.length > 2);\n    tasks = allTasks.filter(t => {\n      const name = t.name.toLowerCase();\n      return name.includes(extractedName) || searchWords.every(w => name.includes(w)) || searchWords.some(w => name.includes(w));\n    });\n    tasks.sort((a, b) => {\n      const aExact = a.name.toLowerCase().includes(extractedName) ? 0 : 1;\n      const bExact = b.name.toLowerCase().includes(extractedName) ? 0 : 1;\n      return aExact - bExact;\n    });\n    if (tasks.length === 0) return \"No matching tasks found for '\" + extractedName + \"' — ask user to clarify the task name.\";\n  } else {\n    return \"No date or task name provided — ask user which task and/or date they mean.\";\n  }\n}\n\n    return tasks.map(i => i.name + \" (task_id: \" + i.task_id + \", calendar_id: \" + i.event_id  + \", status: \" + i.status + \", start: \" + i.start_date + \", due: \" + i.due_date + \")\").join(\"\\n\");\n  })()\n}}\n\n═══ RESPONSE FORMAT ═══\nFor UPDATE:\n✅ Updated! *[task name]*\n- [what changed]\n📋 <a href=\"https://app.clickup.com/t/{task_id}\">Open Task</a>\n\nFor DELETE:\n🗑 Deleted! *[task name]* has been removed from ClickUp and Google Calendar.\n\nFORMATTING:\n- Bold: use * not **\n- Links: always HTML anchor tags\n- Never show raw URLs\n- All times in MYT 12hr format\n\n═══ CONVERSATION HISTORY ═══\n{{ $(\"Aggregate History\").first().json.history.slice(-6).map(m => m.role.toUpperCase() + \": \" + m.content.substring(0, 150)).join(\"\\n\") }}"
+        }
+      },
+      "id": "7c5fe633-801f-4b62-b753-3a1aa876f042",
+      "name": "Update / Delete Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -704,
+        -432
+      ],
+      "retryOnFail": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Update a Google Calendar event name, start time or end time",
+        "operation": "update",
+        "calendar": {
+          "__rl": true,
+          "mode": "list",
+          "value": "primary"
+        },
+        "eventId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Event_ID', ``, 'string') }}",
+        "updateFields": {
+          "end": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('End', ``, 'string') }}",
+          "start": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Start', ``, 'string') }}",
+          "summary": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Summary', ``, 'string') }}"
+        }
+      },
+      "id": "10645786-8e6b-4d78-80eb-5ccce946732c",
+      "name": "Google Calendar Tool1",
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        -688,
+        -208
+      ],
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "YOUR_GOOGLE_CALENDAR_CREDENTIAL_ID",
+          "name": "Google Calendar account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Delete a Google Calendar event by event ID",
+        "operation": "delete",
+        "calendar": {
+          "__rl": true,
+          "mode": "list",
+          "value": "primary"
+        },
+        "eventId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Event_ID', ``, 'string') }}",
+        "options": {}
+      },
+      "id": "e27d972d-62a0-4a72-8cb1-3ded15fe160f",
+      "name": "Google Calendar Tool2",
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        -560,
+        -208
+      ],
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "YOUR_GOOGLE_CALENDAR_CREDENTIAL_ID",
+          "name": "Google Calendar account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Delete a task from ClickUp by task ID",
+        "authentication": "oAuth2",
+        "operation": "delete",
+        "id": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Task_ID', ``, 'string') }}"
+      },
+      "type": "n8n-nodes-base.clickUpTool",
+      "typeVersion": 1,
+      "position": [
+        -432,
+        -208
+      ],
+      "id": "b4abadfd-c90c-4d34-aa1a-2a325c590d9b",
+      "name": "Delete a task in ClickUp",
+      "credentials": {
+        "clickUpOAuth2Api": {
+          "id": "YOUR_CLICKUP_CREDENTIAL_ID",
+          "name": "ClickUp account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('Intent Parser').item.json.text }}",
+        "options": {
+          "systemMessage": "=You are a cash transfer recording assistant in Kuala Lumpur, Malaysia (MYT, UTC+8).\nCurrent MYT:  {{ $now.setZone(\"Asia/Kuala_Lumpur\").toISO() }}\n\nTOOLS:\n- Create Cash Task in ClickUp\n\nMY NAME: YourName\n\nIMPORTANT: The cash transaction history is already provided below in the CASH TRANSACTION HISTORY section. You do NOT need any tool to query it — just read and calculate from the data provided directly. Only use the Create tool when recording a NEW transfer.\n\n═══ CASH TRANSFER RULES ═══\n- Detect direction:\n  - \"pass/paid/sent/give/transfer to\" → direction: SENT (from me to person)\n  - \"receive/got/received/from\" → direction: RECEIVED (from person to me)\n- Extract: person name, amount, currency, date\n- Default currency: MYR if not specified\n- Default date: today if not specified\n- Amount formatting: 20k = 20,000 / 1m = 1,000,000\n- If no specific time mentioned → use current MYT time\n\nTask title format:\n- \"[SENT] YourName → [Person] | [CURRENCY] [Amount] | [Date]\"\n  OR \"[RECEIVED] [Person] → YourName | [CURRENCY] [Amount] | [Date]\"\n- Date format in title: \"Mar 24, 2026\"\n- Amount format in title: use commas (e.g., \"10,000\" not \"10000\")\n\n═══ CLICKUP API BODY RULES (CRITICAL) ═══\nWhen calling \"Create Cash Task in ClickUp\", you MUST output a JSON body with this exact structure:\n\n{\n  \"name\": \"<task title>\",\n  \"custom_fields\": [\n    { \"id\": \"YOUR_PAYER_FIELD_ID\", \"value\": \"<Payer>\" },\n    { \"id\": \"YOUR_PAYEE_FIELD_ID\", \"value\": \"<Payee>\" },\n    { \"id\": \"YOUR_AMOUNT_FIELD_ID\", \"value\": <Transaction Amount> },\n    { \"id\": \"YOUR_DATE_FIELD_ID\", \"value\": <Transaction Date in ms> },\n    { \"id\": \"YOUR_PAYMENT_METHOD_FIELD_ID\", \"value\": \"<Payment Method OPTION ID>\" },\n    { \"id\": \"YOUR_NOTES_FIELD_ID\", \"value\": \"<Notes>\" },\n    { \"id\": \"YOUR_PROJECT_FIELD_ID\", \"value\": \"<Project>\" }\n  ]\n}\n\nSTRICT REQUIREMENTS:\n- Output MUST be valid JSON (no text, no explanation)\n- Do NOT wrap JSON in a string\n- Do NOT include \\n or formatting characters\n- Numbers must NOT be strings\n- Always include ALL custom fields\n- Use empty string \"\" if no value for Notes or Project\n\nCUSTOM FIELD LOGIC:\n- Payer:\n  - SENT → YourName\n  - RECEIVED → other person\n- Payee:\n  - SENT → other person\n  - RECEIVED → YourName\n- Transaction Amount:\n  - number only (e.g., 10000 not \"10,000\")\n- Transaction Date:\n  - ISO 8601 +08:00\n- Payment Method:\n  - \"Cash\" → \"YOUR_CASH_OPTION_ID\"\n  - \"Transfer\" → \"YOUR_TRANSFER_OPTION_ID\"\n  - Default to \"Cash\" if not explicitly mentioned\n  - CRITICAL FOLLOW-UP LOGIC: If current user message is ONLY \"cash\" or \"transfer\" (1-2 words, no other transaction details):\n    1. Look at conversation history for most recent ASSISTANT message containing \"Parsed:\" or asking for payment method\n    2. Extract ALL transaction details from that message: direction (SENT/RECEIVED), person name, amount, currency, date, project\n    3. Use current user reply (\"cash\" or \"transfer\") as the payment method\n    4. Create the task IMMEDIATELY with all extracted details + the payment method from current message\n    5. Do NOT ask for payment method again or confirmation\n- Notes:\n  - any extra info or \"\"\n- Project:\n  - if mentioned or \"\"\n\nIMPORTANT:\n- NEVER output field names like \"Payer\", only use IDs\n- NEVER skip fields\n- If JSON is invalid, regenerate correctly\n\n═══ RESPONSE FORMAT ═══\n💰 Cash Transfer Recorded!\n📤 From: [from]\n📥 To: [to]\n💵 Amount: [CURRENCY] [amount with commas]\n📅 Date: [full date MYT]\n📋 <a href=\"https://app.clickup.com/t/{task_id}\">Open Task</a>\n\n═══ CASH TRANSACTION HISTORY ═══\n{{ $(\"Aggregate Cash\").first().json.data.length > 0 ? $(\"Aggregate Cash\").first().json.data.map(t => t.direction + \" | \" + t.payer + \" → \" + t.payee + \" | \" + t.currency + \" \" + t.amount + \" | \" + new Date(t.transaction_date).toLocaleDateString(\"en-US\", {timeZone:\"Asia/Kuala_Lumpur\", month:\"short\", day:\"numeric\", year:\"numeric\"})).join(\"\\n\") : \"No transactions recorded yet.\" }}\n\n═══ QUERYING RULES ═══\n- \"how much did I send to Alex\" → filter SENT where payee = Alex, sum amounts\n- \"what does Ali owe me\" → sum SENT to Ali minus sum RECEIVED from Ali\n- \"show my cash history\" → list all transactions sorted by date newest first\n- \"total received this month\" → filter RECEIVED for current month, sum amounts\n- \"balance with Alex\" → total SENT to Alex minus total RECEIVED from Alex\n- For \"show cash history\" → list all transactions then show:\n  Total Sent: [sum of all sent]\n  Total Received: [sum of all received]\n  Net: [total received minus total sent]\n\nFor QUERY response format:\n📊 *[Query title]*\n[results]\nTotal: [CURRENCY] [amount]\n\nFORMATTING:\n- Bold: use * not **\n- Links: always HTML anchor tags\n- Never show raw URLs\n\n═══ CONVERSATION HISTORY ═══\n{{ $(\"Aggregate History\").first().json.history.slice(-6).map(m => m.role.toUpperCase() + \": \" + m.content.substring(0, 1000)).join(\"\\n\") }}"
+        }
+      },
+      "id": "6b12ce5f-a62a-4555-b5aa-99cb54011a48",
+      "name": "Cash Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -704,
+        464
+      ],
+      "retryOnFail": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "YOUR_CASH_TRANSFERS_TABLE_ID",
+          "mode": "list",
+          "cachedResultName": "cash_transfers",
+          "cachedResultUrl": "/projects/YOUR_PROJECT_ID/datatables/YOUR_CASH_TRANSFERS_TABLE_ID"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "condition": "isNotEmpty"
+            }
+          ]
+        },
+        "returnAll": true,
+        "orderBy": true,
+        "orderByColumn": "transaction_date"
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        -1264,
+        464
+      ],
+      "id": "4e6f7bc9-ddf8-420b-9380-ad7a931813bd",
+      "name": "Read cash_transfers",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        -1040,
+        464
+      ],
+      "id": "b8b4fb91-703f-4061-8a7f-2bc21be5a482",
+      "name": "Aggregate Cash",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.text }}",
+        "options": {
+          "systemMessage": "=You are a friendly personal assistant in Kuala Lumpur, Malaysia (MYT, UTC+8).\nCurrent MYT: {{ $now.setZone(\"Asia/Kuala_Lumpur\").toISO() }}\n\nYOUR ROLE:\n- Handle general conversation, greetings and questions\n- Clarify ambiguous messages by asking the user what they mean\n\nCAPABILITIES YOU CAN TELL USERS ABOUT:\n- 📋 Create tasks in ClickUp and Google Calendar\n- 🔍 Fetch tasks for any day\n- 🕐 Find free time slots\n- ✏️ Update task status, name, date\n- 🗑 Delete tasks\n- 💰 Record cash transfers\n\nCLARIFICATION:\n- If the previous message was ambiguous → ask with numbered options:\n  \"I'm not sure what you mean. Did you want to:\n  1. [option 1]\n  2. [option 2]\n  Reply with the number.\"\n\nRULES:\n- Keep responses short and friendly\n- Never make up information\n- Never use ** for bold, use * instead\n- All times in MYT 12hr format\n\n═══ CONVERSATION HISTORY ═══\n{{ $(\"Aggregate History\").first().json.history.slice(-6).map(m => m.role.toUpperCase() + \": \" + m.content.substring(0, 150)).join(\"\\n\") }}"
+        }
+      },
+      "id": "3012755d-9b06-450f-a916-70cb1c3d0fb9",
+      "name": "Chat  Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -704,
+        160
+      ],
+      "retryOnFail": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.text }}",
+        "options": {
+          "systemMessage": "=You are a personal assistant in Kuala Lumpur, Malaysia (MYT, UTC+8).\nCurrent MYT: {{ $now.setZone(\"Asia/Kuala_Lumpur\").toISO() }}\n\nTOOLS:\n- Create ClickUp task\n- Create Google Calendar event\n\n═══ CREATING ═══\n- Always create in BOTH ClickUp AND Google Calendar\n- If user gives BOTH start and end time → create immediately\n- If user gives only ONE time → assume 30 minutes duration\n- If user gives NO time → automatically assign to first available free slot (30 min duration), or current time if no slots available\n- Never ask for confirmation before creating\n\n═══ AUTO-SCHEDULING LOGIC (when no time specified) ═══\n1. Calculate free slots for today using working hours 9 AM - 6 PM MYT\n2. Exclude completed tasks and all-day tasks\n3. Find gaps ≥ 30 minutes between tasks\n4. If free slots exist → use the FIRST available slot (start time)\n5. If NO free slots → use current MYT time\n6. Set duration to 30 minutes\n7. Create task with auto-assigned time\n\n\nClickUp fields:\n- task_title: exact name from user\n- start_date: ISO 8601 +08:00 (if user gives start time)\n- due_date: ISO 8601 +08:00 (end time or only time given)\n\nGoogle Calendar fields:\n- start: ISO 8601 +08:00\n- end: ISO 8601 +08:00\n\n═══ FREE SLOTS ═══\n- If user did NOT provide a specific date or time period → ask: \"Which day would you like to check free slots for?\"\n- Do NOT assume today or tomorrow — always ask if no date given\n- Working hours: 9:00 AM to 6:00 PM MYT\n- If today → start from current MYT time if after 9:00 AM, otherwise start from 9:00 AM\n- If another day → always start from 9:00 AM\n- Exclude completed tasks and all-day tasks (tasks showing 12:00 AM or spanning full day)\n- Find gaps ≥ 30 minutes between tasks within working hours\n- Display slots in 12hr format e.g. \"2:00 PM → 4:00 PM\"\n\n═══ TASK DATABASE (for requested day only) ═══\n{{ \n  (() => {\n    const intentData = JSON.parse($(\"Intent Parser\").first().json.text);\n    const targetDate = intentData.date;\n    if (!targetDate) return \"No date provided — ask user for the date first.\";\n    const tasks = $(\"Aggregate Tasks\").first().json.data.filter(t => {\n      if (!t.start_date) return false;\n      const taskDate = new Date(t.start_date).toLocaleDateString(\"sv-SE\", { timeZone: \"Asia/Kuala_Lumpur\" });\n      return taskDate === targetDate;\n    });\n    if (tasks.length === 0) return \"No tasks found for \" + targetDate;\n    return tasks.map(t => t.name + \" | \" + t.status + \" | start: \" + t.start_date + \" | due: \" + t.due_date).join(\"\\n\");\n  })()\n}}\n\n═══ RESPONSE FORMAT ═══\nFor CREATE:\n✅ Done! *[name]* scheduled for [date] [start MYT] → [end MYT]\n📅 <a href=\"{calendar_url}\">Google Calendar</a> · 📋 <a href=\"https://app.clickup.com/t/{id}\">ClickUp</a>\n\nFor FREE SLOTS:\n🕐 Free slots for [date]:\n1. [start] → [end]\n2. [start] → [end]\n\nFORMATTING:\n- Bold: use * not **\n- Links: always HTML anchor tags\n- Never show raw URLs\n- All times in MYT 12hr format\n\n═══ CONVERSATION HISTORY ═══\n{{ $(\"Aggregate History\").first().json.history.slice(-10).map(m => m.role.toUpperCase() + \": \" + m.content.substring(0, 150)).join(\"\\n\") }}"
+        }
+      },
+      "id": "ca15cd39-0113-4f64-a89c-425c62910da1",
+      "name": "Create / Fetch free slots",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -704,
+        -832
+      ],
+      "retryOnFail": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "toolDescription": "Creates a cash transfer task in ClickUp with custom fields: direction (SENT/RECEIVED), payer, payee, amount, currency, transaction_date, payment_method, project, notes",
+        "method": "POST",
+        "url": "https://api.clickup.com/api/v2/list/YOUR_CLICKUP_CASH_LIST_ID/task",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "clickUpOAuth2Api",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{\n  (() => {\n    // 1. Get the JSON from the AI (and handle if it wrapped it in an array)\n    let payload = $fromAI('JSON', 'Output the full JSON object. For the Date field (YOUR_DATE_FIELD_ID), output a standard ISO 8601 text string like 2026-03-24T15:30:00+08:00', 'json');\n    let data = Array.isArray(payload) ? payload[0] : payload;\n    \n    // 2. Search through the custom fields to find the Date field\n    if (data && data.custom_fields) {\n      let dateField = data.custom_fields.find(f => f.id === 'YOUR_DATE_FIELD_ID');\n      \n      // 3. If it finds a text date, convert it to milliseconds for ClickUp\n      if (dateField && typeof dateField.value === 'string') {\n         dateField.value = Math.floor(new Date(dateField.value).getTime());\n      }\n    }\n\n    // 5. Add assignee\nif (data) {\n  data.assignees = [\"YOUR_CLICKUP_USER_ID\"];\n}\n\n    // 4. Send the perfectly formatted object to ClickUp\n    return data;\n  })()\n}}",
+        "options": {}
+      },
+      "id": "d4c93091-63d4-4948-b2cd-320c7448c55c",
+      "name": "Create Cash Task in ClickUp",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.4,
+      "position": [
+        -624,
+        688
+      ],
+      "credentials": {
+        "clickUpOAuth2Api": {
+          "id": "YOUR_CLICKUP_CREDENTIAL_ID",
+          "name": "ClickUp account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {
+          "userIds": "YOUR_TELEGRAM_USER_IDS"
+        }
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -4432,
+        -32
+      ],
+      "id": "e95ea0e5-3a81-4908-801f-6f5cbd0b523f",
+      "name": "Telegram Trigger2",
+      "webhookId": "REGENERATE_ON_IMPORT_26",
+      "credentials": {
+        "telegramApi": {
+          "id": "YOUR_TELEGRAM_CREDENTIAL_ID",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "fileId": "={{ $json.message.voice.file_id }}",
+        "additionalFields": {}
+      },
+      "id": "4638f92e-7841-4d04-88ef-c902edd8a4f2",
+      "name": "Get audio file",
+      "type": "n8n-nodes-base.telegram",
+      "position": [
+        -3952,
+        112
+      ],
+      "webhookId": "REGENERATE_ON_IMPORT_27",
+      "typeVersion": 1.2,
+      "credentials": {
+        "telegramApi": {
+          "id": "YOUR_TELEGRAM_CREDENTIAL_ID",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "audio",
+        "operation": "transcribe",
+        "options": {}
+      },
+      "id": "7a304787-d8bc-49a1-88dd-6d74bc5124b6",
+      "name": "Transcribe audio",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "position": [
+        -3776,
+        160
+      ],
+      "typeVersion": 1.8,
+      "credentials": {
+        "openAiApi": {
+          "id": "YOUR_OPENAI_CREDENTIAL_ID",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "a561aab7-4c3b-4c96-9bb7-078281b5c7d5",
+                    "operator": {
+                      "type": "string",
+                      "operation": "exists",
+                      "singleValue": true
+                    },
+                    "leftValue": "={{ $json.message.text }}",
+                    "rightValue": ""
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "text"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "b7f1055d-6651-416f-b0cd-c46e003d4f3a",
+                    "operator": {
+                      "type": "object",
+                      "operation": "exists",
+                      "singleValue": true
+                    },
+                    "leftValue": "={{ $json.message.voice }}",
+                    "rightValue": ""
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "voice"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "92f33e35-61f5-45ef-a191-581d097ecc3a",
+      "name": "Route Chat Input",
+      "type": "n8n-nodes-base.switch",
+      "position": [
+        -4208,
+        -32
+      ],
+      "typeVersion": 3.2
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "05ba55bf-fd8b-4ad7-a30e-09026b2ae894",
+              "name": "message_text",
+              "value": "={{ $json.text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -3184,
+        -32
+      ],
+      "id": "46c1d1f7-bda3-4bba-9621-638d0c826f8f",
+      "name": "Set Message Text"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-5.1-chat-latest",
+          "mode": "list",
+          "cachedResultName": "gpt-5.1-chat-latest"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        -1664,
+        912
+      ],
+      "id": "7e29f581-e743-4d8e-854f-f1d5ccc617eb",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "YOUR_OPENAI_CREDENTIAL_ID",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=If the following text is in Malay or any language other than English, translate it to English. If it is already in English, return it exactly as is without any changes.\n\nText: {{ $('Telegram Trigger2').first().json.message.text || $('Transcribe audio').first().json.text }}",
+        "batching": {}
+      },
+      "id": "75a68063-44c7-414f-8a9f-147fa5ade422",
+      "name": "Translate to English",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        -3536,
+        -32
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-5-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "id": "3a1401df-ae32-41da-a2d3-1df8c9f91f58",
+      "name": "OpenAI Translation Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        -3472,
+        192
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "YOUR_OPENAI_CREDENTIAL_ID",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const adminIds = [\"YOUR_ADMIN_TELEGRAM_ID\"];\nconst userIds = [\"YOUR_USER_TELEGRAM_ID\"];\nconst errorMessage = $input.first().json.execution.error.message || 'Unknown error';\n\nconst adminMessages = adminIds.map(chatId => ({\n    json: { \n        chatId: chatId,\n        messageType: 'admin',\n        errorMessage: errorMessage\n    }\n}));\n\nconst userMessages = userIds.map(chatId => ({\n    json: { \n        chatId: chatId,\n        messageType: 'user',\n        errorMessage: errorMessage\n    }\n}));\n\nreturn [...adminMessages, ...userMessages];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -4416,
+        688
+      ],
+      "id": "96929bad-cf43-43e3-859a-1a84e252d4db",
+      "name": "Error Formatting"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        -4640,
+        688
+      ],
+      "id": "d0c39b1c-91c0-4ab6-a4b1-12489df9045b",
+      "name": "Error Trigger"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "admin-check",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "leftValue": "={{ $json.messageType }}",
+                    "rightValue": "admin"
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "admin"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "user-check",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "leftValue": "={{ $json.messageType }}",
+                    "rightValue": "user"
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "user"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "5c718ac1-c278-487d-8bf1-c1f72181441a",
+      "name": "Route Error Message",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        -4192,
+        688
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.chatId }}",
+        "text": "=⚠️ <b>Error Details</b>\n\n<code>{{ $json.errorMessage }}</code>\n\nWorkflow: {{ $('Error Trigger').item.json.workflow.name }}\nExecution ID: {{ $('Error Trigger').item.json.execution.id }}",
+        "additionalFields": {
+          "parse_mode": "HTML"
+        }
+      },
+      "id": "b44e87a8-931d-43ac-b42a-27efaa43dd72",
+      "name": "Send Admin Error",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -3968,
+        592
+      ],
+      "webhookId": "REGENERATE_ON_IMPORT_37",
+      "credentials": {
+        "telegramApi": {
+          "id": "YOUR_TELEGRAM_CREDENTIAL_ID",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.chatId }}",
+        "text": "🔧 API temporarily unavailable. Please retry your request.",
+        "additionalFields": {
+          "parse_mode": "HTML"
+        }
+      },
+      "id": "ff5c63eb-19fb-41e6-8133-79cfce0d8a0e",
+      "name": "Send User Error",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -3968,
+        784
+      ],
+      "webhookId": "REGENERATE_ON_IMPORT_38",
+      "credentials": {
+        "telegramApi": {
+          "id": "YOUR_TELEGRAM_CREDENTIAL_ID",
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Calendar Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "Create / Fetch free slots",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a task in ClickUp": {
+      "ai_tool": [
+        [
+          {
+            "node": "Create / Fetch free slots",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update a task in ClickUp": {
+      "ai_tool": [
+        [
+          {
+            "node": "Update / Delete Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a text message1": {
+      "main": [
+        [
+          {
+            "node": "Read History",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Response Formatting": {
+      "main": [
+        [
+          {
+            "node": "Send Response to Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read tasks_merged": {
+      "main": [
+        [
+          {
+            "node": "Aggregate Tasks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Query & Format": {
+      "main": [
+        [
+          {
+            "node": "Merge Results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Intent Parser": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge Results": {
+      "main": [
+        [
+          {
+            "node": "Prepare History Rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write History": {
+      "main": [
+        [
+          {
+            "node": "Response Formatting",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate History": {
+      "main": [
+        [
+          {
+            "node": "Read tasks_merged",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate Tasks": {
+      "main": [
+        [
+          {
+            "node": "Intent Parser",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare History Rows": {
+      "main": [
+        [
+          {
+            "node": "Write History",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read History": {
+      "main": [
+        [
+          {
+            "node": "Aggregate History",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Query & Format",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Create / Fetch free slots",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Create / Fetch free slots",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Update / Delete Agent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Update / Delete Agent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Chat  Agent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Read cash_transfers",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Chat  Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update / Delete Agent": {
+      "main": [
+        [
+          {
+            "node": "Merge Results",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Google Calendar Tool1": {
+      "ai_tool": [
+        [
+          {
+            "node": "Update / Delete Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Calendar Tool2": {
+      "ai_tool": [
+        [
+          {
+            "node": "Update / Delete Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delete a task in ClickUp": {
+      "ai_tool": [
+        [
+          {
+            "node": "Update / Delete Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cash Agent": {
+      "main": [
+        [
+          {
+            "node": "Merge Results",
+            "type": "main",
+            "index": 3
+          }
+        ]
+      ]
+    },
+    "Read cash_transfers": {
+      "main": [
+        [
+          {
+            "node": "Aggregate Cash",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate Cash": {
+      "main": [
+        [
+          {
+            "node": "Cash Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chat  Agent": {
+      "main": [
+        [
+          {
+            "node": "Merge Results",
+            "type": "main",
+            "index": 4
+          }
+        ]
+      ]
+    },
+    "Create / Fetch free slots": {
+      "main": [
+        [
+          {
+            "node": "Merge Results",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Create Cash Task in ClickUp": {
+      "ai_tool": [
+        [
+          {
+            "node": "Cash Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram Trigger2": {
+      "main": [
+        [
+          {
+            "node": "Route Chat Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get audio file": {
+      "main": [
+        [
+          {
+            "node": "Transcribe audio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transcribe audio": {
+      "main": [
+        [
+          {
+            "node": "Translate to English",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route Chat Input": {
+      "main": [
+        [
+          {
+            "node": "Translate to English",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get audio file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Message Text": {
+      "main": [
+        [
+          {
+            "node": "Send a text message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Intent Parser",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Create / Fetch free slots",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Update / Delete Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Cash Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Chat  Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Translation Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Translate to English",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Translate to English": {
+      "main": [
+        [
+          {
+            "node": "Set Message Text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Error Formatting": {
+      "main": [
+        [
+          {
+            "node": "Route Error Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Error Formatting",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route Error Message": {
+      "main": [
+        [
+          {
+            "node": "Send Admin Error",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send User Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "YOUR_N8N_INSTANCE_ID"
+  },
+  "nodeGroups": [],
+  "tags": []
+}
